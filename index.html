@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>留学申请防漏管家 V2.0</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --success: #059669;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      line-height: 1.5;
+    }
+    .container { max-width: 1020px; margin: 0 auto; }
+    header {
+      background: var(--card);
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    header h1 { font-size: 20px; font-weight: 700; }
+    header p { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+    button {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+    button:hover { background: #f9fafb; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-danger { color: var(--danger); border-color: #fecaca; }
+    .btn-danger:hover { background: #fef2f2; }
+    .btn-sm { padding: 4px 10px; font-size: 12px; }
+    .btn-verify { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+    .btn-verify:hover { background: #d1fae5; }
+
+    .preset-bar {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .preset-bar label { font-size: 13px; font-weight: 600; color: #1e40af; margin: 0; white-space: nowrap; }
+    .preset-bar select { flex: 1; min-width: 240px; padding: 7px 10px; border: 1px solid #93c5fd; border-radius: 8px; font-size: 13px; background: #fff; }
+    .preset-tip { font-size: 12px; color: #1e3a8a; width: 100%; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .stat-card {
+      background: var(--card);
+      padding: 14px 16px;
+      border-radius: 10px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-value { font-size: 22px; font-weight: 700; margin-top: 4px; }
+
+    .form-panel {
+      background: var(--card);
+      padding: 18px;
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+      margin-bottom: 16px;
+      display: none;
+    }
+    .form-panel.active { display: block; }
+    .section-label { font-size: 12px; font-weight: 700; color: var(--primary); margin: 4px 0 8px; }
+    .optional-label {
+      font-size: 12px; font-weight: 600; color: var(--muted);
+      margin: 12px 0 8px; padding-top: 10px; border-top: 1px dashed var(--border);
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px;
+    }
+    textarea { resize: vertical; min-height: 54px; }
+
+    .school-list { display: flex; flex-direction: column; gap: 12px; }
+    .school-card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      border-left: 5px solid var(--primary);
+    }
+    .school-card.urgent { border-left-color: var(--danger); }
+    .school-card.soon { border-left-color: var(--warning); }
+    .school-card.done { border-left-color: var(--success); }
+    .school-card.pending { border-left-color: #9ca3af; }
+
+    .card-top {
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: flex-start; gap: 10px; margin-bottom: 8px;
+    }
+    .school-title { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .goal-pill { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 6px; background: #dbeafe; color: #1e40af; }
+    .tpl-pill { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 6px; background: #f3e8ff; color: #6b21a8; }
+    .verify-pill { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 6px; }
+    .v-ok { background: #d1fae5; color: #065f46; }
+    .v-wait { background: #fef3c7; color: #92400e; }
+
+    .school-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .badge-red { background: #fee2e2; color: #b91c1c; }
+    .badge-amber { background: #fef3c7; color: #b45309; }
+    .badge-green { background: #d1fae5; color: #047857; }
+    .badge-gray { background: #f3f4f6; color: #4b5563; }
+
+    .meta-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; font-size: 12px; }
+    .tag { background: #f1f5f9; color: #334155; padding: 3px 8px; border-radius: 6px; }
+    .note-box {
+      background: #fffbeb; border: 1px solid #fde68a; color: #92400e;
+      font-size: 12px; padding: 8px 10px; border-radius: 8px; margin-bottom: 10px;
+    }
+    .progress-wrap { background: #e5e7eb; height: 8px; border-radius: 999px; overflow: hidden; margin-bottom: 10px; }
+    .progress-bar { height: 100%; background: var(--success); transition: width 0.2s; }
+    .checklist { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 13px; margin-bottom: 10px; }
+    .check-item { display: flex; align-items: center; gap: 5px; cursor: pointer; user-select: none; }
+    .check-item input { width: auto; cursor: pointer; }
+    .card-actions {
+      display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center;
+      padding-top: 8px; border-top: 1px solid var(--border);
+    }
+    .official-link {
+      color: var(--primary); text-decoration: none; font-size: 12px; font-weight: 600;
+      padding: 4px 8px; border-radius: 6px; background: #eff6ff;
+    }
+    .official-link:hover { background: #dbeafe; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>留学申请防漏管家 V2.0</h1>
+      <p>极简录入 · 预设库参考草稿 + 一键官网核对防过期 · 学科专属材料清单 · 日历导出</p>
+    </div>
+    <div class="toolbar">
+      <button class="btn-primary" onclick="openAdd()">+ 新增目标项目</button>
+      <button onclick="exportICS()">导出日历 (.ics)</button>
+      <button onclick="exportJSON()">备份数据</button>
+    </div>
+  </header>
+
+  <div class="preset-bar">
+    <label for="presetSelect">⚡ 从参考库快速导入：</label>
+    <select id="presetSelect">
+      <option value="">— 选择一所常见院校（自动填入代码、参考日期与官网链接）—</option>
+    </select>
+    <button class="btn-primary btn-sm" onclick="importPreset()">一键加入清单</button>
+    <div class="preset-tip">说明：导入的数据仅作为“参考草稿”，系统会自动标为 <b>待核对官网</b>，请点击卡片右下角官网链接二次确认后勾选 <b>已核对官网</b>。</div>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="form-panel" id="formPanel">
+    <h3 id="formTitle" style="font-size:15px; margin-bottom:10px;">新增目标项目</h3>
+    <div class="section-label">核心信息（先填这几项就能保存）</div>
+    <div class="form-grid">
+      <div><label>学校名称 *</label><input id="fName" placeholder="例如：耶鲁大学 / 普渡大学" /></div>
+      <div><label>院系（如数学系、化学系）</label><input id="fProgram" placeholder="例如：数学系（应用数学方向）" /></div>
+      <div>
+        <label>申请目标</label>
+        <select id="fGoal">
+          <option value="博士 (PhD)" selected>博士 (PhD)</option>
+          <option value="硕士 (MS/MSc)">硕士 (MS/MSc)</option>
+          <option value="硕博联申/直博">硕博联申/直博</option>
+          <option value="RA/访问学者">RA / 访问学者</option>
+        </select>
+      </div>
+      <div>
+        <label>学科材料模板（自动挂载专属项）</label>
+        <select id="fTemplate">
+          <option value="通用基础">通用基础（7项常规材料）</option>
+          <option value="数学与统计" selected>数学 / 应用数学 / 统计</option>
+          <option value="化学与生物">化学 / 生物 / 材料 / 物理</option>
+          <option value="CS与AI">计算机 / 人工智能 (CS/AI)</option>
+          <option value="人文社科">人文社科 / 经济 / 法学</option>
+          <option value="艺术设计">建筑 / 设计 / 艺术</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="optional-label">以下均为选填（查到官网要求后再点“编辑”补充即可）</div>
+    <div class="form-grid">
+      <div><label>截止日期</label><input id="fDeadline" type="date" /></div>
+      <div>
+        <label>申请档次</label>
+        <select id="fTier">
+          <option value="冲刺">冲刺</option>
+          <option value="主申" selected>主申</option>
+          <option value="保底">保底</option>
+        </select>
+      </div>
+      <div><label>GRE 政策</label><input id="fGre" placeholder="例如：Math Subject 必需 / Optional" /></div>
+      <div><label>ETS 送分代码</label><input id="fCode" placeholder="例如：1846" /></div>
+      <div style="grid-column: 1 / -1;"><label>官方招生页链接（方便以后一键核对）</label><input id="fUrl" placeholder="https://..." /></div>
+    </div>
+    <div style="margin-bottom:12px;">
+      <label>防踩坑提醒（选填）</label>
+      <textarea id="fNote" placeholder="可不填，查到语言小分或跨系要求后再补"></textarea>
+    </div>
+    <div style="display:flex; gap:8px; justify-content:flex-end;">
+      <button onclick="closeForm()">取消</button>
+      <button class="btn-primary" onclick="saveSchool()">保存项目</button>
+    </div>
+  </div>
+
+  <div class="school-list" id="schoolList"></div>
+</div>
+
+<script>
+  const BASE_ITEMS = ['网申表', 'SOP文书', 'CV简历', '推荐信(3封)', '成绩单', '语言送分', '申请费'];
+
+  const TEMPLATES = {
+    '通用基础': [...BASE_ITEMS],
+    '数学与统计': [...BASE_ITEMS, 'GRE数学专项', '核心数学课清单', '论文预印本/Writing Sample'],
+    '化学与生物': [...BASE_ITEMS, 'Research Statement', '发表论文/海报列表', '意向导师/实验室'],
+    'CS与AI': [...BASE_ITEMS, 'GitHub/代码主页', '顶会论文链接', '意向导师匹配'],
+    '人文社科': [...BASE_ITEMS, 'Writing Sample(写作样本)', 'Research Proposal(研究计划)'],
+    '艺术设计': [...BASE_ITEMS, '作品集(Portfolio)']
+  };
+
+  const PRESETS = [
+    {
+      label: '美国 · UW–Madison · 数学系 PhD (参考截止 2027-01-01)',
+      name: '威斯康星大学麦迪逊分校 (UW–Madison)',
+      program: '数学系（应用数学方向）',
+      goal: '博士 (PhD)',
+      template: '数学与统计',
+      deadline: '2027-01-01',
+      tier: '主申',
+      gre: '2027秋参考：Math Subject 必需 / General 可选',
+      code: '1846',
+      url: 'https://www.math.wisc.edu/graduate/prospective-phd/',
+      note: '2027秋季新规要求提交数学专项 GRE；确认推荐信与官方成绩在截止日前送达。'
+    },
+    {
+      label: '美国 · UW 西雅图 · 独立应用数学系 AMath PhD (参考 2027-01-12)',
+      name: '华盛顿大学西雅图分校 (UW)',
+      program: '独立应用数学系 (AMath)',
+      goal: '博士 (PhD)',
+      template: '数学与统计',
+      deadline: '2027-01-12',
+      tier: '主申',
+      gre: 'Optional（可交数学专项加分）',
+      code: '4854',
+      url: 'https://amath.washington.edu/graduate-admissions',
+      note: 'AMath 系可交 GRE 作参考，但同校数学系不看 GRE；注意区分系名。'
+    },
+    {
+      label: '美国 · Purdue 普渡 · 数学系 PhD (参考 12-01)',
+      name: '普渡大学西拉法叶分校 (Purdue)',
+      program: '数学系（应用数学方向）',
+      goal: '博士 (PhD)',
+      template: '数学与统计',
+      deadline: '2026-12-01',
+      tier: '保底',
+      gre: '不强制（交 Math Subject 高分有加分）',
+      code: '1631',
+      url: 'https://www.math.purdue.edu/academic/grad/apply.html',
+      note: '奖学金考虑通常也需在 12 月 1 日前提交；雅思 6.5 (读6.5/听6/口6/写5.5)。'
+    },
+    {
+      label: '美国 · UIUC · 数学系 PhD (参考 12-01)',
+      name: '伊利诺伊大学香槟分校 (UIUC)',
+      program: '数学系（含应用数学方向）',
+      goal: '博士 (PhD)',
+      template: '数学与统计',
+      deadline: '2026-12-01',
+      tier: '冲刺',
+      gre: '不要求 GRE（自选代码 1836）',
+      code: '1836',
+      url: 'https://math.illinois.edu/admissions/graduate-admissions/apply-phd-program',
+      note: '无独立应用数学 PhD；托福口语低于 22 官网建议不要申请（雅思口语≥6.5）。'
+    },
+    {
+      label: '新加坡 · NUS · 数学系 PhD (参考秋 11-15 / 春 05-15)',
+      name: '新加坡国立大学 (NUS)',
+      program: '数学系（SciML / 应用数学）',
+      goal: '博士 (PhD)',
+      template: '数学与统计',
+      deadline: '2027-05-15',
+      tier: '冲刺',
+      gre: '视学院/课题组要求',
+      code: '—',
+      url: 'https://www.math.nus.edu.sg/pg/phd/phd-prospective/',
+      note: '秋季截止通常为上一年 11-15，春季为 5-15；联系导师注意区分同名教授。'
+    },
+    {
+      label: '新加坡 · NTU · 数学科学 PhD (参考 2027-01-31)',
+      name: '南洋理工大学 (NTU)',
+      program: '数学科学 (Mathematical Sciences)',
+      goal: '博士 (PhD)',
+      template: '数学与统计',
+      deadline: '2027-01-31',
+      tier: '主申',
+      gre: '非强制（以项目页为准）',
+      code: '—',
+      url: 'https://www.ntu.edu.sg/spms/admissions/graduate',
+      note: '建议网申前先简短联系方向契合导师。'
+    },
+    {
+      label: '加拿大 · 滑铁卢大学 · 应用数学系 PhD (参考 2027-01-15)',
+      name: '滑铁卢大学 (University of Waterloo)',
+      program: '独立应用数学系 (Applied Math)',
+      goal: '博士 (PhD)',
+      template: '数学与统计',
+      deadline: '2027-01-15',
+      tier: '主申',
+      gre: '非强制',
+      code: '—',
+      url: 'https://uwaterloo.ca/applied-mathematics/',
+      note: '拥有北美少见的独立应用数学系，计算数学与 ML/CS 交叉口碑好。'
+    },
+    {
+      label: '加拿大 · 阿尔伯塔大学 · 数学与统计 PhD (参考 2027-01-15)',
+      name: '阿尔伯塔大学 (University of Alberta)',
+      program: '数学与统计科学系',
+      goal: '博士 (PhD)',
+      template: '数学与统计',
+      deadline: '2027-01-15',
+      tier: '保底',
+      gre: '非强制',
+      code: '—',
+      url: 'https://www.ualberta.ca/mathematical-and-statistical-sciences/',
+      note: '推荐信也须在截止日前交齐，建议提前一周提醒推荐人。'
+    },
+    {
+      label: '英国 · 爱丁堡大学 · 应用与计算数学 PhD (参考 2027-01-18)',
+      name: '爱丁堡大学 (University of Edinburgh)',
+      program: '应用与计算数学',
+      goal: '博士 (PhD)',
+      template: '数学与统计',
+      deadline: '2027-01-18',
+      tier: '主申',
+      gre: '通常不要求 GRE',
+      code: '—',
+      url: 'https://www.ed.ac.uk/maths',
+      note: '奖学金优先轮参考 1 月 18 日；建议提前套磁附 CV 与研究摘要。'
+    }
+  ];
+
+  const STORAGE_KEY = 'apply_tracker_v1';
+  let schools = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || [];
+  let editingId = null;
+
+  function initPresets() {
+    const sel = document.getElementById('presetSelect');
+    PRESETS.forEach((p, idx) => {
+      const opt = document.createElement('option');
+      opt.value = idx;
+      opt.textContent = p.label;
+      sel.appendChild(opt);
+    });
+  }
+
+  function importPreset() {
+    const idx = document.getElementById('presetSelect').value;
+    if (idx === '') {
+      alert('请先在下拉框里选择一所院校。');
+      return;
+    }
+    const p = PRESETS[idx];
+    const checks = {};
+    (TEMPLATES[p.template] || BASE_ITEMS).forEach(item => checks[item] = false);
+    schools.unshift({
+      id: Date.now(),
+      name: p.name,
+      program: p.program,
+      goal: p.goal,
+      template: p.template,
+      deadline: p.deadline,
+      tier: p.tier,
+      gre: p.gre,
+      code: p.code,
+      url: p.url,
+      note: p.note,
+      verified: false,
+      checks
+    });
+    save();
+    document.getElementById('presetSelect').value = '';
+    render();
+  }
+
+  function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(schools)); }
+  function getItemKeys(s) { return Object.keys(s.checks || {}); }
+
+  function daysLeft(dateStr) {
+    if (!dateStr) return null;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const target = new Date(dateStr + 'T00:00:00');
+    return Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+  }
+
+  function clearInputs() {
+    ['fName','fProgram','fDeadline','fGre','fCode','fUrl','fNote'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('fGoal').value = '博士 (PhD)';
+    document.getElementById('fTemplate').value = '数学与统计';
+    document.getElementById('fTier').value = '主申';
+  }
+
+  function openAdd() {
+    editingId = null;
+    clearInputs();
+    document.getElementById('formTitle').textContent = '新增目标项目';
+    document.getElementById('formPanel').classList.add('active');
+    document.getElementById('fName').focus();
+  }
+
+  function openEdit(id) {
+    const s = schools.find(x => x.id === id);
+    if (!s) return;
+    editingId = id;
+    document.getElementById('fName').value = s.name || '';
+    document.getElementById('fProgram').value = s.program === '院系待补充' ? '' : (s.program || '');
+    document.getElementById('fGoal').value = s.goal || '博士 (PhD)';
+    document.getElementById('fTemplate').value = s.template || '通用基础';
+    document.getElementById('fDeadline').value = s.deadline || '';
+    document.getElementById('fTier').value = s.tier || '主申';
+    document.getElementById('fGre').value = s.gre === '待核对' ? '' : (s.gre || '');
+    document.getElementById('fCode').value = s.code === '—' ? '' : (s.code || '');
+    document.getElementById('fUrl').value = s.url || '';
+    document.getElementById('fNote').value = s.note || '';
+    document.getElementById('formTitle').textContent = '编辑 / 补充项目信息';
+    document.getElementById('formPanel').classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function closeForm() {
+    editingId = null;
+    document.getElementById('formPanel').classList.remove('active');
+  }
+
+  function saveSchool() {
+    const name = document.getElementById('fName').value.trim();
+    if (!name) { alert('请至少填写学校名称。'); return; }
+    const tplName = document.getElementById('fTemplate').value;
+    const payload = {
+      name,
+      program: document.getElementById('fProgram').value.trim() || '院系待补充',
+      goal: document.getElementById('fGoal').value,
+      template: tplName,
+      deadline: document.getElementById('fDeadline').value || '',
+      tier: document.getElementById('fTier').value,
+      gre: document.getElementById('fGre').value.trim() || '待核对',
+      code: document.getElementById('fCode').value.trim() || '—',
+      url: document.getElementById('fUrl').value.trim(),
+      note: document.getElementById('fNote').value.trim()
+    };
+    if (editingId !== null) {
+      const idx = schools.findIndex(x => x.id === editingId);
+      if (idx !== -1) {
+        const oldChecks = schools[idx].checks || {};
+        const mergedChecks = { ...oldChecks };
+        (TEMPLATES[tplName] || BASE_ITEMS).forEach(item => {
+          if (!(item in mergedChecks)) mergedChecks[item] = false;
+        });
+        schools[idx] = { ...schools[idx], ...payload, checks: mergedChecks };
+      }
+    } else {
+      const checks = {};
+      (TEMPLATES[tplName] || BASE_ITEMS).forEach(item => checks[item] = false);
+      schools.unshift({ id: Date.now(), ...payload, verified: false, checks });
+    }
+    save();
+    closeForm();
+    render();
+  }
+
+  function toggleVerify(id) {
+    const s = schools.find(x => x.id === id);
+    if (!s) return;
+    s.verified = !s.verified;
+    save();
+    render();
+  }
+
+  function toggleCheck(id, item) {
+    const s = schools.find(x => x.id === id);
+    if (!s) return;
+    s.checks[item] = !s.checks[item];
+    save();
+    render();
+  }
+
+  function addCustomCheckItem(id) {
+    const label = prompt('输入要追加的特殊材料或任务（例如：1分钟自我介绍视频、套磁导师确认）：');
+    if (!label) return;
+    const clean = label.trim();
+    if (!clean) return;
+    const s = schools.find(x => x.id === id);
+    if (!s) return;
+    if (!s.checks) s.checks = {};
+    if (clean in s.checks) { alert('这一项已经存在啦。'); return; }
+    s.checks[clean] = false;
+    save();
+    render();
+  }
+
+  function removeSchool(id) {
+    if (!confirm('确定删除这个申请项目吗？')) return;
+    schools = schools.filter(x => x.id !== id);
+    save();
+    render();
+  }
+
+  function exportJSON() {
+    const blob = new Blob([JSON.stringify(schools, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'apply-tracker-backup.json';
+    a.click();
+  }
+
+  function exportICS() {
+    const withDate = schools.filter(s => s.deadline);
+    if (!withDate.length) {
+      alert('目前还没有填写截止日期的项目，请先点“编辑”补上截止日期后再导出日历。');
+      return;
+    }
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ApplyTracker//CN'];
+    withDate.forEach(s => {
+      const dt = s.deadline.replace(/-/g, '');
+      lines.push('BEGIN:VEVENT');
+      lines.push(`UID:${s.id}@applytracker`);
+      lines.push(`DTSTART;VALUE=DATE:${dt}`);
+      lines.push(`SUMMARY:[截止] ${s.name} - ${s.goal || ''}${s.verified ? '' : ' (待核对官网)'}`);
+      lines.push(`DESCRIPTION:院系: ${s.program} | GRE政策: ${s.gre} | 送分代码: ${s.code} | 备注: ${s.note || '无'}`);
+      lines.push('END:VEVENT');
+    });
+    lines.push('END:VCALENDAR');
+    const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '留学申请截止日.ics';
+    a.click();
+  }
+
+  function escapeAttr(str) {
+    return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+  }
+
+  function render() {
+    const sorted = [...schools].sort((a, b) => {
+      if (!a.deadline && !b.deadline) return 0;
+      if (!a.deadline) return 1;
+      if (!b.deadline) return -1;
+      return new Date(a.deadline) - new Date(b.deadline);
+    });
+    const urgentCount = sorted.filter(s => {
+      const d = daysLeft(s.deadline);
+      return d !== null && d >= 0 && d <= 14;
+    }).length;
+    const verifiedCount = sorted.filter(s => s.verified).length;
+    const totalChecks = sorted.reduce((acc, s) => acc + getItemKeys(s).length, 0);
+    const doneChecks = sorted.reduce((acc, s) => acc + getItemKeys(s).filter(i => s.checks[i]).length, 0);
+    const pct = totalChecks ? Math.round((doneChecks / totalChecks) * 100) : 0;
+
+    document.getElementById('stats').innerHTML = `
+      <div class="stat-card"><div class="stat-label">追踪项目总数</div><div class="stat-value">${sorted.length}</div></div>
+      <div class="stat-card"><div class="stat-label">已核对官网</div><div class="stat-value" style="color:var(--primary)">${verifiedCount}/${sorted.length}</div></div>
+      <div class="stat-card"><div class="stat-label">14天内即将截止</div><div class="stat-value" style="color:var(--danger)">${urgentCount}</div></div>
+      <div class="stat-card"><div class="stat-label">整体材料完成度</div><div class="stat-value" style="color:var(--success)">${pct}%</div></div>
+    `;
+
+    if (!sorted.length) {
+      document.getElementById('schoolList').innerHTML = '<div style="background:#fff; padding:32px; border-radius:12px; text-align:center; color:#6b7280;">还没有添加项目，可以在上方<b>“从参考库快速导入”</b>或点击<b>“+ 新增目标项目”</b>。</div>';
+      return;
+    }
+
+    document.getElementById('schoolList').innerHTML = sorted.map(s => {
+      const keys = getItemKeys(s);
+      const d = daysLeft(s.deadline);
+      const done = keys.filter(i => s.checks[i]).length;
+      const barPct = keys.length ? Math.round((done / keys.length) * 100) : 0;
+      let statusBadge = `<span class="badge badge-gray">截止日待补充</span>`;
+      let cardClass = 'pending';
+      if (keys.length && barPct === 100) {
+        statusBadge = `<span class="badge badge-green">材料已齐</span>`;
+        cardClass = 'done';
+      } else if (d !== null) {
+        if (d < 0) {
+          statusBadge = `<span class="badge badge-gray">已过截止 (${Math.abs(d)}天)</span>`;
+          cardClass = '';
+        } else if (d <= 14) {
+          statusBadge = `<span class="badge badge-red">紧急：剩 ${d} 天</span>`;
+          cardClass = 'urgent';
+        } else if (d <= 30) {
+          statusBadge = `<span class="badge badge-amber">剩 ${d} 天</span>`;
+          cardClass = 'soon';
+        } else {
+          statusBadge = `<span class="badge badge-gray">剩 ${d} 天</span>`;
+          cardClass = '';
+        }
+      }
+
+      return `
+        <div class="school-card ${cardClass}">
+          <div class="card-top">
+            <div>
+              <div class="school-title">
+                ${s.name}
+                <span class="goal-pill">${s.goal || '博士 (PhD)'}</span>
+                ${s.template ? `<span class="tpl-pill">${s.template}</span>` : ''}
+                <span class="verify-pill ${s.verified ? 'v-ok' : 'v-wait'}">${s.verified ? '✓ 已核对官网' : '⚠ 待核对官网'}</span>
+              </div>
+              <div class="school-sub">${s.program} · 截止：${s.deadline || '待补充'}</div>
+            </div>
+            <div>${statusBadge}</div>
+          </div>
+          <div class="meta-tags">
+            <span class="tag">档次：${s.tier}</span>
+            <span class="tag">GRE：${s.gre}</span>
+            <span class="tag">ETS代码：${s.code}</span>
+            <span class="tag">进度：${done}/${keys.length}</span>
+          </div>
+          ${s.note ? `<div class="note-box">⚠ 防踩坑提醒：${s.note}</div>` : ''}
+          <div class="progress-wrap"><div class="progress-bar" style="width:${barPct}%"></div></div>
+          <div class="checklist">
+            ${keys.map(item => `
+              <label class="check-item">
+                <input type="checkbox" ${s.checks[item] ? 'checked' : ''} onchange="toggleCheck(${s.id}, '${escapeAttr(item)}')" />
+                <span>${item}</span>
+              </label>
+            `).join('')}
+          </div>
+          <div class="card-actions">
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+              <button class="btn-sm" onclick="addCustomCheckItem(${s.id})">+ 加一项特殊材料</button>
+              ${s.url ? `<a class="official-link" href="${s.url}" target="_blank" rel="noopener">去官网核对最新日期 →</a>` : ''}
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <button class="btn-sm btn-verify" onclick="toggleVerify(${s.id})">${s.verified ? '取消已核对' : '标记已核对官网'}</button>
+              <button class="btn-sm" onclick="openEdit(${s.id})">编辑 / 补充</button>
+              <button class="btn-sm btn-danger" onclick="removeSchool(${s.id})">删除</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  initPresets();
+  render();
+</script>
+</body>
+</html>
